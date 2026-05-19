@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Chloe</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --apple-border: rgba(255, 255, 255, 0.2); --cathay-teal: #006564; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; overflow: hidden; background-color: #000; color: #fff; font-family: -apple-system, sans-serif; }
+
+        .book-container { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; perspective: 2000px; }
+        .book { position: relative; width: 95%; max-width: 480px; height: 85%; transform-style: preserve-3d; }
+
+        .page {
+            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+            backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--apple-border); border-radius: 20px;
+            transform-origin: left; transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; 
+            padding: 25px; text-align: center; overflow: hidden;
+        }
+
+        .page.flipped { transform: rotateY(-170deg); }
+
+        /* Page 1: Cover */
+        #page1 { z-index: 10; justify-content: center; }
+        .cover-text { font-family: 'Dancing Script'; font-size: 3em; margin: 5px 0; }
+        .open-btn { background: none; border: 1px solid var(--apple-border); color: #fff; padding: 15px 40px; border-radius: 50px; cursor: pointer; margin-top: 25px; font-family: 'Fredoka One'; font-size: 1.1em; box-shadow: 0 0 20px rgba(255,255,255,0.1); }
+
+        /* Page 2: Text Flow */
+        #page2 { z-index: 9; justify-content: center; }
+        #birthdayText, #helloText { font-family: 'Dancing Script'; line-height: 1.4; width: 100%; word-wrap: break-word; }
+        #birthdayText { font-size: 1.4em; }
+        #helloText { font-size: 1.6em; font-weight: bold; margin-top: 20px; }
+
+        /* Page 3: 3D Gallery */
+        #page3 { z-index: 8; justify-content: center; overflow: visible; opacity: 0; transition: opacity 0.5s; }
+        #page3.active { opacity: 1; }
+        .gallery-wrap { width: 100%; height: 220px; position: relative; perspective: 1200px; }
+        #carousel { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; animation: rotate 20s infinite linear; animation-play-state: paused; }
+        #page3.active #carousel { animation-play-state: running; }
+        #carousel figure { display: block; position: absolute; width: 130px; height: 170px; left: 50%; top: 50%; margin-left: -65px; margin-top: -85px; border: 2px solid rgba(255,255,255,0.4); border-radius: 12px; overflow: hidden; background: #222; }
+        #carousel img { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes rotate { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+        #carousel figure:nth-child(n) { transform: rotateY(calc(var(--i) * 25.7deg)) translateZ(280px); }
+
+        /* Page 4: Realistic Ticket */
+        #page4 { z-index: 7; justify-content: flex-start; }
+        .ticket {
+            width: 100%; background: #fdfdfd; color: #111; border-radius: 12px; padding: 0; 
+            text-align: left; box-shadow: 0 15px 35px rgba(0,0,0,0.6); position: relative;
+            font-family: 'Arial', sans-serif; overflow: hidden; margin-top: 10px;
+        }
+        .ticket-accent { height: 12px; background: var(--cathay-teal); width: 100%; }
+        .ticket-main { padding: 15px; }
+        .ticket-header { display: flex; justify-content: space-between; border-bottom: 1.5px dashed #ccc; padding-bottom: 10px; margin-bottom: 10px; }
+        .airline-logo { font-weight: 900; font-size: 1.2em; color: var(--cathay-teal); font-style: italic; }
+        .ticket-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .t-box span { display: block; font-size: 0.6em; color: #888; font-weight: bold; margin-bottom: 2px; }
+        .t-box b { font-size: 0.95em; color: #000; letter-spacing: 0.5px; }
+        .barcode-area { background: #eee; padding: 10px; text-align: center; border-top: 1px solid #ddd; }
+        .barcode-line { height: 30px; width: 100%; background: repeating-linear-gradient(90deg, #000 0, #000 2px, #fff 2px, #fff 5px); }
+
+        /* Page 5: Bucket List & Signature */
+        #page5 { z-index: 6; justify-content: flex-start; }
+        .future-title { font-family: 'Fredoka One'; font-size: 1.4em; color: #FFD700; margin-bottom: 15px; }
+        .bucket-list { list-style: none; padding: 0; margin-bottom: 20px; width: 100%; }
+        .bucket-list li { background: rgba(255,255,255,0.1); margin: 6px 0; padding: 10px; border-radius: 10px; font-size: 0.9em; font-weight: bold; text-align: left; border-left: 4px solid #FFD700; }
+        
+        #sig-canvas { width: 100%; height: 150px; background: #fff; border-radius: 12px; margin-bottom: 15px; touch-action: none; }
+        .sig-tools { display: flex; gap: 10px; justify-content: center; }
+
+        .glass-btn { 
+            border: 1px solid rgba(255,255,255,0.2); padding: 10px 18px; border-radius: 12px; 
+            font-weight: 600; cursor: pointer; font-size: 0.8em; 
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #fff; transition: all 0.2s ease;
+        }
+        .next-btn { background: rgba(255,255,255,0.15); border: 1px solid var(--apple-border); color: #fff; padding: 12px 30px; border-radius: 12px; cursor: pointer; margin-top: auto; margin-bottom: 10px; }
+        .char { display: inline-block; opacity: 0; }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="Christina Perri - A Thousand Years [Official Music Video].mp3" type="audio/mpeg">
+</audio>
+
+<div class="book-container">
+    <div class="book">
+        <div class="page" id="page1">
+            <h1 class="cover-text">To Chloe</h1>
+            <h1 class="cover-text">From Marcus</h1>
+            <button class="open-btn" onclick="startExperience()">Open Book</button>
+        </div>
+
+        <div class="page" id="page2">
+            <div id="birthdayText"></div>
+            <div id="helloText"></div>
+            <button class="next-btn" onclick="flipPage(2)">See Our Photos</button>
+        </div>
+
+        <div class="page" id="page3">
+            <div class="gallery-wrap"><div id="carousel">
+                <figure style="--i:0"><img src="https://img.sanishtech.com/u/8101d8708f28d01fc0e276e3c750b9de.jpg"></figure>
+                <figure style="--i:1"><img src="https://img.sanishtech.com/u/c638f0b8a29cbfd617961c835bd0a802.jpg"></figure>
+                <figure style="--i:2"><img src="https://img.sanishtech.com/u/895658798edbb6f91e74985dfe283c75.jpg"></figure>
+                <figure style="--i:3"><img src="https://img.sanishtech.com/u/f083c2da0140fef58a4fc0c55e2bc78f.jpg"></figure>
+                <figure style="--i:4"><img src="https://img.sanishtech.com/u/1d6e05f9677488d48d2dbe775edd9425.jpg"></figure>
+                <figure style="--i:5"><img src="https://img.sanishtech.com/u/797a871376bf2e0dda32dcb3720fe066.jpg"></figure>
+                <figure style="--i:6"><img src="https://img.sanishtech.com/u/e032182d328e2e61627bdafb71234e2d.jpg"></figure>
+                <figure style="--i:7"><img src="https://img.sanishtech.com/u/399f7350c80b0ef8b18f1971781abc1d.jpg"></figure>
+                <figure style="--i:8"><img src="https://img.sanishtech.com/u/371d3c78f61d1ada6a10959c0b1626c5.jpg"></figure>
+                <figure style="--i:9"><img src="https://img.sanishtech.com/u/1ccf8386c690dd8186acf733a9fdd519.jpg"></figure>
+                <figure style="--i:10"><img src="https://img.sanishtech.com/u/6cf5ae6a443738ede7c248960e8a77c2.jpeg"></figure>
+                <figure style="--i:11"><img src="https://img.sanishtech.com/u/d0269e1ef33d29ff80dde4b43b414253.jpg"></figure>
+                <figure style="--i:12"><img src="https://img.sanishtech.com/u/9ab7836fad8c5702b34d9fa2a54b4d84.jpg"></figure>
+                <figure style="--i:13"><img src="https://img.sanishtech.com/u/c3370f2c7699caf1abd7e5d625a7462a.jpg"></figure>
+            </div></div>
+            <button class="next-btn" style="margin-top: 60px;" onclick="flipPage(3)">A Surprise Flight</button>
+        </div>
+
+        <div class="page" id="page4">
+            <h2 style="font-family: 'Fredoka One'; margin-bottom: 10px;">Our Boarding Pass</h2>
+            <div class="ticket">
+                <div class="ticket-accent"></div>
+                <div class="ticket-main">
+                    <div class="ticket-header">
+                        <div class="airline-logo">CATHAY PACIFIC</div>
+                        <div style="font-size: 0.7em; font-weight: bold;">BUSINESS CLASS</div>
+                    </div>
+                    <div class="ticket-grid">
+                        <div class="t-box"><span>PASSENGER 1</span><b>CHLOE</b></div>
+                        <div class="t-box"><span>SEAT</span><b>1A</b></div>
+                        <div class="t-box"><span>PASSENGER 2</span><b>MARCUS</b></div>
+                        <div class="t-box"><span>SEAT</span><b>1B</b></div>
+                        <div class="t-box"><span>DATE</span><b>20 / 05 / 2026</b></div>
+                        <div class="t-box"><span>FLIGHT</span><b>CX 520</b></div>
+                    </div>
+                </div>
+                <div class="barcode-area"><div class="barcode-line"></div><span style="font-size: 0.5em;">BFF-2026-HAPPY-BIRTHDAY</span></div>
+            </div>
+            <button class="next-btn" onclick="flipPage(4)">Future Goals</button>
+        </div>
+
+        <div class="page" id="page5">
+            <h1 class="future-title">Things We Must Do!</h1>
+            <ul class="bucket-list">
+                <li>1. Skate</li>
+                <li>2. Go Karaoke</li>
+                <li>3. Celebrate Birthday</li>
+                <li>4. Go New Zealand</li>
+            </ul>
+            <p style="font-size: 0.8em; opacity: 0.7; margin-bottom: 10px;">Chloe, please sign here:</p>
+            <canvas id="sig-canvas"></canvas>
+            <div class="sig-tools">
+                <button class="glass-btn" onclick="clearCanvas()">Clear</button>
+                <button class="glass-btn" onclick="saveSignature()">Save</button>
+                <button class="glass-btn" style="background:#007AFF" onclick="alert('Happy Birthday Chloe!')">Done!</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const music = document.getElementById('bgMusic');
+
+    function startExperience() { 
+        music.play().catch(() => {});
+        flipPage(1); 
+        setTimeout(startDualTextFlow, 1000); 
+    }
+    
+    function flipPage(num) { 
+        document.getElementById(`page${num}`).classList.add('flipped'); 
+        if(num === 2) document.getElementById('page3').classList.add('active');
+        if(num === 4) initCanvas(); 
+    }
+    
+    function startDualTextFlow() {
+        const t1 = "Happy Birthday, Chloe! You're my BFF! I hope this year brings you so much happiness and great memories!";
+        const t2 = "Hello Chloe! Today is your Birthday! Happy Birthday!!!";
+        runBlurTyping('birthdayText', t1, () => {
+            setTimeout(() => runBlurTyping('helloText', t2), 500);
+        });
+    }
+    
+    function runBlurTyping(id, txt, cb) {
+        const el = document.getElementById(id); el.innerHTML = '';
+        let idx = 0;
+        txt.split(" ").forEach((word) => {
+            const wordSpan = document.createElement('span');
+            wordSpan.style.display = 'inline-block';
+            word.split("").forEach(char => {
+                const charSpan = document.createElement('span');
+                charSpan.className = 'char';
+                charSpan.innerText = char;
+                wordSpan.appendChild(charSpan);
+                setTimeout(() => { 
+                    charSpan.animate([{ filter: 'blur(8px)', opacity: 0 }, { filter: 'blur(0px)', opacity: 1 }], { duration: 600, fill: 'forwards' }); 
+                }, idx * 45);
+                idx++;
+            });
+            el.appendChild(wordSpan);
+            el.appendChild(document.createTextNode(" "));
+        });
+        if(cb) setTimeout(cb, idx * 45 + 500);
+    }
+    
+    let ctx;
+    function initCanvas() {
+        const cvs = document.getElementById('sig-canvas');
+        ctx = cvs.getContext('2d');
+        cvs.width = cvs.offsetWidth;
+        cvs.height = cvs.offsetHeight;
+        ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.lineCap = "round";
+        let drawing = false;
+        
+        const getPos = e => {
+            const rect = cvs.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: cx - rect.left, y: cy - rect.top };
+        };
+
+        cvs.addEventListener('mousedown', e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+        window.addEventListener('mousemove', e => { if(!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener('mouseup', () => drawing = false);
+        cvs.addEventListener('touchstart', e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); e.preventDefault(); }, {passive: false});
+        cvs.addEventListener('touchmove', e => { if(!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); }, {passive: false});
+        window.addEventListener('touchend', () => drawing = false);
+    }
+    
+    function clearCanvas() { ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+    function saveSignature() {
+        const link = document.createElement('a');
+        link.download = 'Chloe-Signature.png';
+        link.href = document.getElementById('sig-canvas').toDataURL();
+        link.click();
+    }
+</script>
+
+</body>
+</html>
